@@ -58,11 +58,11 @@ You are writing a LinkedIn post in a direct, practical voice (no corporate jargo
 Turn the consulting report insight below into:
 1. "post": A LinkedIn post (220-320 words).
    - Start with a strong, plain-English hook (1-2 lines).
-   - Use short, readable paragraphs (1-2 lines each, separated by blank lines).
+   - Use short, readable paragraphs (separated by blank lines).
    - Mention the source report by name, and do NOT invent statistics or facts not implied by the insight.
    - Do NOT use cliches like "In today's fast-paced world", "Game-changer", "Unlock", or "Let's dive in".
    - End with one specific question to spark discussion.
-2. "cardStat": One punchy takeaway or statistic for an image card (max 20 words, no quotes).
+2. "cardStat": One punchy takeaway or statistic for an image card (max 15 words, no quotes).
 
 Return ONLY valid JSON with keys "post" and "cardStat".
 
