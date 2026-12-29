@@ -6,6 +6,17 @@ function normalizeWhitespace(value) {
   return String(value ?? '').replace(/\s+/g, ' ').trim();
 }
 
+function formatCardSource(rawSource) {
+  const text = normalizeWhitespace(rawSource)
+    .replace(/\s*\(Search\)/gi, '')
+    .trim();
+  if (!text) return '';
+
+  // Extract "McKinsey Insights" from "Article Title (McKinsey Insights)"
+  const match = text.match(/\(([^()]+)\)\s*$/);
+  return match ? match[1].trim() : text;
+}
+
 function escapeXml(str) {
   return String(str ?? '')
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
@@ -133,7 +144,7 @@ function truncateToWidth(
   if (
     !forceEllipsis &&
     estimateTextWidth(normalized, fontSize, { letterSpacing, boldMultiplier }) <=
-      maxWidth
+    maxWidth
   ) {
     return normalized;
   }
@@ -273,11 +284,11 @@ export function generateStatCardPng({
   const textElements =
     lines.length > 0
       ? `<text font-family="${FONT_FAMILY}" font-size="${fontSize}" font-weight="600" fill="#F1F0EC">${lines
-          .map(
-            (line, i) =>
-              `<tspan x="${leftMargin}" y="${firstBaseline + i * lineHeight}">${escapeXml(line)}</tspan>`
-          )
-          .join('')}</text>`
+        .map(
+          (line, i) =>
+            `<tspan x="${leftMargin}" y="${firstBaseline + i * lineHeight}">${escapeXml(line)}</tspan>`
+        )
+        .join('')}</text>`
       : '';
 
   // ── FOOTER TRUNCATION (NO COLLISION) ──────────────────
@@ -298,16 +309,17 @@ export function generateStatCardPng({
 
   const authorWidth = safeAuthor
     ? estimateTextWidth(safeAuthor, authorFontSize, {
-        letterSpacing: authorLetterSpacing,
-        boldMultiplier: authorBoldMultiplier,
-      })
+      letterSpacing: authorLetterSpacing,
+      boldMultiplier: authorBoldMultiplier,
+    })
     : 0;
 
   const maxSourceWidth = safeAuthor
     ? footerWidth - authorWidth - footerGap
     : footerWidth;
 
-  const safeSource = truncateToWidth(source, maxSourceWidth, sourceFontSize, {
+  const displaySource = formatCardSource(source);
+  const safeSource = truncateToWidth(displaySource, maxSourceWidth, sourceFontSize, {
     letterSpacing: sourceLetterSpacing,
   });
 
