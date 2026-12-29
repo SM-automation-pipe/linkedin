@@ -62,7 +62,7 @@ Turn the consulting report insight below into:
    - Mention the source report by name, and do NOT invent statistics or facts not implied by the insight.
    - Do NOT use cliches like "In today's fast-paced world", "Game-changer", "Unlock", or "Let's dive in".
    - End with one specific question to spark discussion.
-2. "cardStat": One punchy takeaway or statistic for an image card (max 15 words, no quotes).
+2. "cardStat": One punchy takeaway or statistic for an image card (max 15 words, no quotes, no trailing period).
 
 Return ONLY valid JSON with keys "post" and "cardStat".
 
