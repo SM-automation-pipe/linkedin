@@ -1,0 +1,33 @@
+name: Ingest Consulting Feeds
+
+on:
+  schedule:
+    - cron: '0 5 * * *' # 05:00 UTC = 06:00 CET (before daily-draft)
+  workflow_dispatch:
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Write Google credentials file
+        run: printf '%s' "$GOOGLE_CREDENTIALS_JSON" > google-credentials.json
+        env:
+          GOOGLE_CREDENTIALS_JSON: ${{ secrets.GOOGLE_CREDENTIALS_JSON }}
+
+      - name: Run ingest-feeds.js
+        run: node ingest-feeds.js
+        env:
+          GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
