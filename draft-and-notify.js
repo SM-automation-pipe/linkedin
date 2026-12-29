@@ -70,7 +70,38 @@ Source Report: ${nextInsight.Source_Report}
 Core Insight: ${nextInsight.Insight}
 `.trim();
 
-const aiResponse = await ai.models.generateContent({
+const RETRYABLE_STATUSES = new Set([429, 500, 502, 503, 504]);
+
+function isRetryableGeminiError(err) {
+  const status = Number(err?.status ?? err?.code ?? err?.error?.code);
+  if (RETRYABLE_STATUSES.has(status)) return true;
+
+  const message = String(err?.message ?? '');
+  return /\b(429|500|502|503|504|UNAVAILABLE|RESOURCE_EXHAUSTED|DEADLINE_EXCEEDED)\b/i.test(
+    message
+  );
+}
+
+async function generateWithRetry(ai, params, maxRetries = 3) {
+  const delaysMs = [2000, 4000, 8000];
+
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return await ai.models.generateContent(params);
+    } catch (err) {
+      const canRetry = attempt < maxRetries && isRetryableGeminiError(err);
+      if (!canRetry) throw err;
+
+      const waitMs = delaysMs[attempt] ?? delaysMs[delaysMs.length - 1];
+      console.warn(
+        `Gemini temporary error (${err.status ?? err.message}). Retrying in ${waitMs / 1000}s (attempt ${attempt + 1}/${maxRetries})...`
+      );
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+    }
+  }
+}
+
+const aiResponse = await generateWithRetry(ai, {
   model: 'gemini-3.5-flash-lite',
   contents: prompt,
   config: { responseMimeType: 'application/json' },
