@@ -2,8 +2,8 @@ name: Daily LinkedIn Draft
 
 on:
   schedule:
-    - cron: '0 7 * * *' # 07:00 UTC = 08:00 CET
-  workflow_dispatch: # Lets you trigger it manually in GitHub
+    - cron: '23 7 * * *' # 07:23 UTC = 08:23 CET
+  workflow_dispatch:
 
 jobs:
   draft:
