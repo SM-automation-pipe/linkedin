@@ -1,8 +1,6 @@
 name: Check Telegram and Publish
 
 on:
-  schedule:
-    - cron: '*/30 * * * *' # Every 30 minutes (GitHub may delay slightly under load)
   workflow_dispatch:
 
 jobs:

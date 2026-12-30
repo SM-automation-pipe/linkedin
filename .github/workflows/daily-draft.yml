@@ -1,8 +1,6 @@
 name: Daily LinkedIn Draft
 
 on:
-  schedule:
-    - cron: '23 7 * * *' # 07:23 UTC = 08:23 CET
   workflow_dispatch:
 
 jobs:
