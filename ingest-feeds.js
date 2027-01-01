@@ -44,7 +44,7 @@ const SKIP_KEYWORDS = [
     'press release',
 ];
 
-const MIN_SCORE = 7;
+const MIN_SCORE = 5;
 const MAX_NEW_ROWS_PER_RUN = 2;
 const MAX_CANDIDATES_FOR_LLM = 12;
 
@@ -142,7 +142,8 @@ Evaluate the candidate articles below and return a JSON array of ONLY the strong
 Score each candidate from 1 to 10 on LinkedIn retention potential:
 - Specific, concrete takeaway or operational shift (not vague "AI is changing leadership" fluff).
 - Contrarian, surprising, or immediately actionable angle that makes readers stop scrolling.
-- STRICT ACCURACY: Use ONLY facts, numbers, and claims explicitly present in the Title or Summary. Do NOT invent percentages, statistics, or details. If the summary is vague or promotional, give it a low score.
+- Note: Items labeled "(Search)" come from Google News RSS and only contain a headline and source name. Score them based on the strength, specificity, and relevance of the headline topic—do NOT penalize them for lacking a long summary.
+- STRICT ACCURACY: Use ONLY facts and claims explicitly present in the Title or Summary. Do NOT invent percentages or statistics.
 
 For each item you include, return an object with:
 - "index": number (matching [i] above)
@@ -200,6 +201,7 @@ async function main() {
     }
 
     const scored = await scoreAndExtract(ai, candidates);
+    console.log('Scores:', scored.map((s) => `[${s.index}] ${s.score}/10 - ${candidates[Number(s.index)]?.title}`));
     const seenWinnerIndices = new Set();
     const winners = scored
         .filter((item) => {
