@@ -136,16 +136,15 @@ async function scoreAndExtract(ai, candidates) {
         )
         .join('\n\n---\n\n');
 
-    const prompt = `You are a strict editor picking consulting & business insights for a LinkedIn audience of engineers, product builders, and operators.
+    const prompt = `You are an editor picking consulting & business insights for a LinkedIn audience of engineers, product builders, and operators.
 
-Evaluate the candidate articles below and return a JSON array of ONLY the strong items.
-Score each candidate from 1 to 10 on LinkedIn retention potential:
-- Specific, concrete takeaway or operational shift (not vague "AI is changing leadership" fluff).
-- Contrarian, surprising, or immediately actionable angle that makes readers stop scrolling.
-- Note: Items labeled "(Search)" come from Google News RSS and only contain a headline and source name. Score them based on the strength, specificity, and relevance of the headline topic—do NOT penalize them for lacking a long summary.
+Evaluate ALL candidate articles below and return a JSON array containing EVERY candidate—do not omit any item.
+Score each candidate from 1 to 10 on LinkedIn potential:
+- Specific, concrete takeaway, operational shift, or strong industry topic.
+- Items labeled "(Search)" come from Google News RSS and only have a headline + publisher. Score them on the strength and relevance of the topic—do NOT penalize them for having a short summary.
 - STRICT ACCURACY: Use ONLY facts and claims explicitly present in the Title or Summary. Do NOT invent percentages or statistics.
 
-For each item you include, return an object with:
+For EVERY candidate [i], return an object with:
 - "index": number (matching [i] above)
 - "score": number (1-10)
 - "sourceReport": string (concise attribution, e.g., "Title (McKinsey Insights)")
